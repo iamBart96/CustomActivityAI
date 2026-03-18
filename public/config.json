@@ -1,0 +1,80 @@
+{
+  "workflowApiVersion": "1.1",
+  "metaData": {
+    "icon": "images/icon.png",
+    "category": "message"
+  },
+  "type": "REST",
+  "lang": {
+    "en-US": {
+      "name": "Custom Activity Example",
+      "description": "Esempio REST activity using workflow API v1.1 format."
+    }
+  },
+  "key": "custom-activity-example",
+  "name": "Custom Activity Example",
+  "description": "Esempio di Custom Activity per Journey Builder",
+  "arguments": {
+    "execute": {
+      "inArguments": [
+        {
+          "title": ""
+        },
+        {
+          "dashboard": ""
+        },
+        {
+          "ctaLabel": ""
+        },
+        {
+          "ctaLink": ""
+        },
+        {
+          "deField": ""
+        }
+      ],
+      "outArguments": [],
+      "url": "{{PUBLIC_URL}}/execute"
+    }
+  },
+  "configurationArguments": {
+    "save": {
+      "url": "{{PUBLIC_URL}}/save"
+    },
+    "publish": {
+      "url": "{{PUBLIC_URL}}/publish"
+    },
+    "validate": {
+      "url": "{{PUBLIC_URL}}/validate"
+    },
+    "stop": {
+      "url": "{{PUBLIC_URL}}/stop"
+    }
+  },
+  "wizardSteps": [
+    { "label": "Config", "key": "step1" },
+    { "label": "Review", "key": "step2" },
+    { "label": "Summary", "key": "step3" }
+  ],
+  "userInterfaces": {
+    "configModal": {
+      "height": 600,
+      "width": 800,
+      "fullscreen": false
+    }
+  },
+  "schema": {
+    "arguments": {
+      "execute": {
+        "inArguments": [
+          { "title": { "dataType": "Text", "direction": "in" } },
+          { "dashboard": { "dataType": "Text", "direction": "in" } },
+          { "ctaLabel": { "dataType": "Text", "direction": "in" } },
+          { "ctaLink": { "dataType": "Text", "direction": "in" } },
+          { "deField": { "dataType": "Text", "direction": "in" } }
+        ],
+        "outArguments": []
+      }
+    }
+  }
+}
