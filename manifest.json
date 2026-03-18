@@ -1,0 +1,26 @@
+{
+  "name": "Custom Activity Example",
+  "description": "Esempio di Custom Activity per Journey Builder",
+  "endpoint": "{{PUBLIC_URL}}",
+  "arguments": {
+    "execute": {
+      "in": ["Contact"],
+      "out": ["Contact"]
+    }
+  },
+  "configuration": {
+    "workflowApiVersion": 1,
+    "activityType": "custom",
+    "schema": {
+      "arguments": {
+        "execute": {
+          "in": ["Contact"],
+          "out": ["Contact"]
+        }
+      }
+    }
+  },
+  "ui": {
+    "url": "{{PUBLIC_URL}}/index.html"
+  }
+}

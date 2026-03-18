@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Custom Activity - Marketing Cloud</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <h1>Custom Activity - Example</h1>
+      <div id="config">
+        <label>Title: <input id="title" type="text" /></label>
+        <label>Dashboard: <input id="dashboard" type="text" /></label>
+        <label>CTA Label: <input id="ctaLabel" type="text" /></label>
+        <label>CTA Link: <input id="ctaLink" type="text" /></label>
+        <label>Picklist DataExtension Field:
+          <select id="deFields"></select>
+        </label>
+        <button id="saveBtn">Save</button>
+        <button id="publishBtn">Publish</button>
+        <button id="validateBtn">Validate</button>
+      </div>
+      <pre id="log"></pre>
+    </div>
+    <script src="/js/app.js"></script>
+  </body>
+</html>
