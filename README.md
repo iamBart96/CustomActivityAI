@@ -49,5 +49,6 @@ npm start
 
 - `public/js/customActivity.js` usa Postmonger per ricevere l'evento `initActivity`, popolare la UI e inviare `updateActivity` quando si salva la configurazione.
 - Se vuoi, posso aggiungere un'icona `public/icon.png` e i dettagli di `manifest.json`/`config.json` per corrispondere al pacchetto di installazione.
+ - Ho aggiunto `public/images/icon.svg` e aggiornato `public/config.json` per puntare all'icona (richiesto dalla guida).
 
 Per il deploy, la custom activity deve essere pubblicamente accessibile (es. su Heroku, Vercel, AWS, ecc.) e configurata nel manifest di Marketing Cloud.
