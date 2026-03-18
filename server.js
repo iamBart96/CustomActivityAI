@@ -16,6 +16,40 @@ app.use(cors());
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
+// Helper: extract token from header, body or query
+function extractToken(req) {
+  // Authorization header: 'Bearer <token>'
+  const auth = req.headers['authorization'] || req.headers['Authorization'];
+  if (auth) return auth;
+  if (req.body && req.body.token) return req.body.token;
+  if (req.query && (req.query.token || req.query.jwt)) return req.query.token || req.query.jwt;
+  return null;
+}
+
+// Middleware to verify JWT and attach decoded payload to req.jwt
+function verifyJwt(req, res, next) {
+  const raw = extractToken(req);
+  if (!raw) return res.status(401).json({ error: 'missing token' });
+
+  const token = String(raw).replace(/^Bearer\s+/i, '').trim();
+
+  try {
+    const decoded = jwt.verify(token, JWT_SHARED_SECRET);
+    // Basic claim checks (guide suggests validating issuer/audience as needed)
+    if (!decoded || !decoded.iss) {
+      console.warn('JWT missing expected claims', decoded);
+      return res.status(401).json({ error: 'invalid token claims' });
+    }
+    req.jwt = decoded;
+    // useful for debugging in dev only
+    console.log('JWT verified for request:', { iss: decoded.iss, sub: decoded.sub });
+    next();
+  } catch (err) {
+    console.warn('JWT verification failed:', err.message);
+    return res.status(401).json({ error: 'invalid token', message: err.message });
+  }
+}
+
 // Serve UI static
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -26,11 +60,11 @@ app.get('/health', (req, res) => {
 
 // Endpoint per validare JWT inviato da Journey Builder
 app.post('/jwt/validate', (req, res) => {
-  const token = req.body.token || req.headers['authorization'];
-  if (!token) return res.status(400).json({ error: 'missing token' });
-
+  const raw = extractToken(req);
+  if (!raw) return res.status(400).json({ error: 'missing token' });
+  const token = String(raw).replace(/^Bearer\s+/i, '').trim();
   try {
-    const decoded = jwt.verify(token.replace('Bearer ', ''), JWT_SHARED_SECRET);
+    const decoded = jwt.verify(token, JWT_SHARED_SECRET);
     res.json({ valid: true, decoded });
   } catch (err) {
     res.status(401).json({ valid: false, error: err.message });
@@ -51,26 +85,26 @@ app.get('/de-fields', (req, res) => {
 });
 
 // Callbacks richieste da Journey Builder
-app.post('/save', (req, res) => {
+app.post('/save', verifyJwt, (req, res) => {
   // Riceve la configurazione salvata dell'attività
-  console.log('save payload', req.body);
+  console.log('save payload', req.body, 'jwt:', req.jwt && { iss: req.jwt.iss, sub: req.jwt.sub });
   res.json({ success: true });
 });
 
-app.post('/publish', (req, res) => {
-  console.log('publish payload', req.body);
+app.post('/publish', verifyJwt, (req, res) => {
+  console.log('publish payload', req.body, 'jwt:', req.jwt && { iss: req.jwt.iss, sub: req.jwt.sub });
   res.json({ success: true });
 });
 
-app.post('/validate', (req, res) => {
-  console.log('validate payload', req.body);
+app.post('/validate', verifyJwt, (req, res) => {
+  console.log('validate payload', req.body, 'jwt:', req.jwt && { iss: req.jwt.iss, sub: req.jwt.sub });
   res.json({ success: true });
 });
 
 // Endpoint di esecuzione della Custom Activity (richiamato da Journey Builder)
-app.post('/execute', (req, res) => {
+app.post('/execute', verifyJwt, (req, res) => {
   const contact = req.body.inArguments && req.body.inArguments[0] ? req.body.inArguments[0] : {};
-  console.log('Contatto ricevuto:', JSON.stringify(contact, null, 2));
+  console.log('Contatto ricevuto:', JSON.stringify(contact, null, 2), 'jwt:', req.jwt && { iss: req.jwt.iss, sub: req.jwt.sub });
   // Risposta standard Salesforce
   res.json({
     outArguments: [contact],
